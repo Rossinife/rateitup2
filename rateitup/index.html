@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rate It Up - Kuliner Indonesia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Custom scrollbar for reviews/comments */
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 8px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background-color: #a1a1aa;
+      border-radius: 10px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <!-- HEADER -->
+  <header class="bg-white shadow-md fixed top-0 left-0 w-full z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16">
+      <h1 class="text-xl font-bold text-emerald-700">Rate It Up</h1>
+      <nav>
+        <ul class="flex space-x-5">
+          <li><button id="btn-view-reviews" class="hover:text-emerald-600 font-medium">Reviews</button></li>
+          <li><button id="btn-add-review" class="hover:text-emerald-600 font-medium">Tambah Review</button></li>
+          <li><button id="btn-login" class="hover:text-emerald-600 font-medium">Login</button></li>
+          <li><button id="btn-logout" class="hidden hover:text-emerald-600 font-medium">Logout</button></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12">
+    <!-- Welcome Section -->
+    <section class="mb-8 text-center">
+      <h2 class="text-3xl font-extrabold text-emerald-700 mb-2">Selamat datang di Rate It Up</h2>
+      <p class="text-gray-700 max-w-3xl mx-auto">
+        Aplikasi untuk para pencinta kuliner di Indonesia. Temukan rekomendasi dan tulis review tempat kuliner favoritmu!
+      </p>
+    </section>
+
+    <!-- Reviews List (Public visible) -->
+    <section id="section-reviews">
+      <h3 class="text-xl font-semibold mb-4 border-b border-emerald-300 pb-2">Review Kuliner</h3>
+      <div id="reviews-container" class="space-y-6 max-h-[400px] overflow-y-auto scrollbar-thin">
+        <!-- Reviews will be dynamically loaded here -->
+        <p class="text-gray-500 italic">Memuat review...</p>
+      </div>
+    </section>
+
+    <!-- Add Review Form (Hidden if not logged in) -->
+    <section id="section-add-review" class="hidden max-w-3xl mx-auto bg-white shadow rounded-lg p-6">
+      <h3 class="text-xl font-semibold mb-4 border-b border-emerald-300 pb-2">Tambah Review Tempat Kuliner</h3>
+      <form id="form-add-review" class="space-y-4">
+        <div>
+          <label for="place-name" class="block font-semibold mb-1">Nama Tempat Kuliner</label>
+          <input type="text" id="place-name" name="placeName" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
+        <div>
+          <label for="review-text" class="block font-semibold mb-1">Review</label>
+          <textarea id="review-text" name="reviewText" rows="4" required class="w-full border border-gray-300 rounded-md px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+        </div>
+        <div>
+          <label for="rating" class="block font-semibold mb-1">Rating Rekomendasi (1-5)</label>
+          <select id="rating" name="rating" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+            <option value="" disabled selected>Pilih rating</option>
+            <option value="1">1 - Buruk</option>
+            <option value="2">2 - Kurang</option>
+            <option value="3">3 - Cukup</option>
+            <option value="4">4 - Baik</option>
+            <option value="5">5 - Sangat Baik</option>
+          </select>
+        </div>
+        <button type="submit" class="bg-emerald-600 text-white rounded-md px-5 py-2 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">Kirim Review</button>
+      </form>
+    </section>
+
+    <!-- Login Form Modal (Hidden by default) -->
+    <div id="modal-login" class="fixed inset-0 bg-gray-900 bg-opacity-60 flex items-center justify-center z-40 hidden">
+      <div class="bg-white rounded-lg p-6 w-96 relative">
+        <button id="btn-close-login" class="absolute top-3 right-3 text-gray-600 hover:text-gray-900 text-xl font-bold">&times;</button>
+        <h3 class="text-lg font-semibold mb-4 text-center text-emerald-700">Login Rate It Up</h3>
+        <form id="form-login" class="space-y-4">
+          <div>
+            <label for="username" class="block font-semibold mb-1">Username</label>
+            <input type="text" id="username" name="username" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <div>
+            <label for="password" class="block font-semibold mb-1">Password</label>
+            <input type="password" id="password" name="password" required class="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <button type="submit" class="w-full bg-emerald-600 text-white rounded-md px-5 py-2 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Comments Section (for logged-in users to comment/check-in on reviews) -->
+    <section id="section-comments" class="hidden max-w-3xl mx-auto mt-10 bg-white shadow rounded-lg p-6">
+      <h3 class="text-xl font-semibold mb-4 border-b border-emerald-300 pb-2">Komentar dan Check-in</h3>
+      <div id="comments-container" class="space-y-4 max-h-[300px] overflow-y-auto scrollbar-thin">
+        <!-- Comments will be dynamically injected here -->
+        <p class="text-gray-500 italic">Pilih review untuk melihat komentar dan check-in.</p>
+      </div>
+      <form id="form-add-comment" class="mt-4 space-y-4 hidden">
+        <h4 class="font-semibold">Tambahkan Komentar / Check-in</h4>
+        <textarea id="comment-text" name="commentText" rows="3" required placeholder="Tulis komentar atau pengalaman check-in Anda..." class="w-full border border-gray-300 rounded-md px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
+        <button type="submit" class="bg-emerald-600 text-white rounded-md px-5 py-2 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">Kirim Komentar</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-gray-300 py-4 text-center text-gray-500 text-sm">
+    &copy; 2024 Rate It Up Indonesia - All Rights Reserved
+  </footer>
+
+  <!-- SCRIPT -->
+  <script>
+    // Simulated user state
+    let currentUser = null;  // null or { username: '', role: 'user/admin' }
+    let reviews = [];
+    let comments = {};
+    let selectedReviewId = null;
+
+    // Elements
+    const btnLogin = document.getElementById('btn-login');
+    const btnLogout = document.getElementById('btn-logout');
+    const btnViewReviews = document.getElementById('btn-view-reviews');
+    const btnAddReview = document.getElementById('btn-add-review');
+
+    const sectionReviews = document.getElementById('section-reviews');
+    const sectionAddReview = document.getElementById('section-add-review');
+    const sectionComments = document.getElementById('section-comments');
+
+    const modalLogin = document.getElementById('modal-login');
+    const btnCloseLogin = document.getElementById('btn-close-login');
+    const formLogin = document.getElementById('form-login');
+    const formAddReview = document.getElementById('form-add-review');
+    const formAddComment = document.getElementById('form-add-comment');
+
+    const reviewsContainer = document.getElementById('reviews-container');
+    const commentsContainer = document.getElementById('comments-container');
+    const commentTextInput = document.getElementById('comment-text');
+
+    // Show/hide view helpers
+    function showSection(section) {
+      sectionReviews.classList.add('hidden');
+      sectionAddReview.classList.add('hidden');
+      sectionComments.classList.add('hidden');
+      section.classList.remove('hidden');
+    }
+
+    // Simulated API Call to fetch reviews from backend
+    function fetchReviews() {
+      // Simulating an async fetch
+      return new Promise((resolve) => {
+        // Simulated data; replace with actual API call and data from your backend
+        setTimeout(() => {
+          resolve([
+            {
+              id: 1,
+              placeName: 'Swasana Coffee and Tea',
+              reviewText: 'aku pesen chicken cordon bleu, luar dalemnya enak, kejunya premium banget, tempatnya juga enak nyaman buat ngadem sambil diiringi alunan musik jazz',
+              rating: 4.5,
+              author: 'zoezoe',
+              createdAt: '2024-04-10',
+              checkinCount: 5,
+            },
+            {
+              id: 2,
+              placeName: 'Janaka Street',
+              reviewText: 'Pricey duh kayaknya aku terlalu frugal living buat makan di tempat ini, cuman ya overall tempatnya enak si buat ngajak anak main.',
+              rating: 3,
+              author: 'john_doe',
+              createdAt: '2024-04-07',
+              checkinCount: 2,
+            },
+          ]);
+        }, 500);
+      });
+    }
+
+    // Simulated API call to fetch comments for a review
+    function fetchComments(reviewId) {
+      // Simulated data per review
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve(comments[reviewId] || []);
+        }, 300);
+      });
+    }
+
+    // Render functions
+    function renderReviews() {
+      reviewsContainer.innerHTML = '';
+      if (reviews.length === 0) {
+        reviewsContainer.innerHTML = '<p class="text-gray-500 italic">Belum ada review yang tersedia.</p>';
+        return;
+      }
+      reviews.forEach((r) => {
+        const card = document.createElement('div');
+        card.className = "bg-white p-4 rounded-lg shadow-md border border-gray-200 hover:border-emerald-400 cursor-pointer";
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-pressed', 'false');
+        card.dataset.reviewId = r.id;
+        card.innerHTML = `
+          <h4 class="text-lg font-semibold text-emerald-700">${escapeHtml(r.placeName)}</h4>
+          <p class="text-gray-800 mt-1">${escapeHtml(r.reviewText)}</p>
+          <p class="text-yellow-500 my-1">${renderStars(r.rating)}</p>
+          <p class="text-sm text-gray-500">Oleh: ${escapeHtml(r.author)} | Tanggal: ${escapeHtml(r.createdAt)}</p>
+          <p class="text-sm text-gray-600 italic">Check-in: ${r.checkinCount}</p>
+        `;
+        card.addEventListener('click', () => {
+          openCommentsForReview(r.id);
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openCommentsForReview(r.id);
+          }
+        });
+        reviewsContainer.appendChild(card);
+      });
+    }
+
+    function renderStars(rating) {
+      let stars = '';
+      for (let i=1; i <= 5; i++) {
+        stars += i <= rating 
+          ? '<span aria-hidden="true">★</span>' 
+          : '<span aria-hidden="true" class="text-gray-300">★</span>';
+      }
+      return `<span aria-label="Rating bintang: ${rating} dari 5" role="img" class="text-yellow-400 text-lg">${stars}</span>`;
+    }
+
+    function renderComments(reviewId) {
+      fetchComments(reviewId).then(data => {
+        commentsContainer.innerHTML = '';
+        if (data.length === 0) {
+          commentsContainer.innerHTML = '<p class="text-gray-500 italic">Belum ada komentar/ check-in.</p>';
+          return;
+        }
+        data.forEach((c) => {
+          const cDiv = document.createElement('div');
+          cDiv.className = "border border-gray-300 rounded-md p-3 bg-gray-50";
+          cDiv.innerHTML = `
+            <p class="text-gray-700">${escapeHtml(c.text)}</p>
+            <p class="text-sm text-gray-500 mt-1">- ${escapeHtml(c.author)}, ${escapeHtml(c.date)}</p>
+          `;
+          commentsContainer.appendChild(cDiv);
+        });
+      });
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, function(m) {
+        return ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;',
+        })[m];
+      });
+    }
+
+    // Show modal login
+    btnLogin.addEventListener('click', () => {
+      modalLogin.classList.remove('hidden');
+    });
+    btnCloseLogin.addEventListener('click', () => {
+      modalLogin.classList.add('hidden');
+    });
+    modalLogin.addEventListener('click', (e) => {
+      if (e.target === modalLogin) {
+        modalLogin.classList.add('hidden');
+      }
+    });
+
+    // Login form submission
+    formLogin.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = formLogin.username.value.trim();
+      const password = formLogin.password.value.trim();
+      // Simulate backend login. Replace with real API call.
+      if ((username === 'admin' && password === 'admin123') || (username === 'user' && password === 'user123')) {
+        currentUser = {
+          username,
+          role: username === 'admin' ? 'administrator' : 'user',
+        };
+        modalLogin.classList.add('hidden');
+        formLogin.reset();
+        updateUIState();
+        alert('Login Berhasil. Selamat datang, ' + currentUser.username + ' (' + currentUser.role + ')');
+      } else {
+        alert('Username atau password salah.');
+      }
+    });
+
+    // Logout
+    btnLogout.addEventListener('click', () => {
+      if(confirm('Apakah Anda yakin ingin logout?')) {
+        currentUser = null;
+        updateUIState();
+        alert('Anda telah logout.');
+      }
+    });
+
+    // Show reviews
+    btnViewReviews.addEventListener('click', () => {
+      showSection(sectionReviews);
+      sectionComments.classList.add('hidden');
+      selectedReviewId = null;
+      commentsContainer.innerHTML = '<p class="text-gray-500 italic">Pilih review untuk melihat komentar dan check-in.</p>';
+      formAddComment.classList.add('hidden');
+    });
+
+    // Show add review if logged in
+    btnAddReview.addEventListener('click', () => {
+      if (!currentUser) {
+        alert('Silakan login terlebih dahulu untuk menambah review.');
+        modalLogin.classList.remove('hidden');
+        return;
+      }
+      showSection(sectionAddReview);
+      sectionComments.classList.add('hidden');
+      selectedReviewId = null;
+      commentsContainer.innerHTML = '';
+      formAddComment.classList.add('hidden');
+    });
+
+    // Add review submission
+    formAddReview.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        alert('Anda harus login terlebih dahulu.');
+        modalLogin.classList.remove('hidden');
+        return;
+      }
+      const placeName = formAddReview.placeName.value.trim();
+      const reviewText = formAddReview.reviewText.value.trim();
+      const rating = parseInt(formAddReview.rating.value);
+      // In real backend, POST data to the server API
+      // Simulate adding review
+      const newReview = {
+        id: Date.now(),
+        placeName,
+        reviewText,
+        rating,
+        author: currentUser.username,
+        createdAt: new Date().toISOString().slice(0, 10),
+        checkinCount: 0,
+      };
+      reviews.unshift(newReview);
+      alert('Review berhasil ditambah.');
+      formAddReview.reset();
+      showSection(sectionReviews);
+      renderReviews();
+    });
+
+    // Open comments for review
+    function openCommentsForReview(reviewId) {
+      selectedReviewId = reviewId;
+      showSection(sectionComments);
+      renderComments(reviewId);
+      if (currentUser) {
+        formAddComment.classList.remove('hidden');
+      } else {
+        formAddComment.classList.add('hidden');
+      }
+    }
+
+    // Add comment submission
+    formAddComment.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!currentUser) {
+        alert('Anda harus login terlebih dahulu.');
+        modalLogin.classList.remove('hidden');
+        return;
+      }
+      if (!selectedReviewId) {
+        alert('Pilih review dahulu.');
+        return;
+      }
+      const text = commentTextInput.value.trim();
+      if (!text) return;
+      // Add comment to simulated comment list
+      if (!comments[selectedReviewId]) {
+        comments[selectedReviewId] = [];
+      }
+      comments[selectedReviewId].push({
+        text,
+        author: currentUser.username,
+        date: new Date().toISOString().slice(0,10),
+      });
+      commentTextInput.value = '';
+      alert('Komentar berhasil ditambahkan.');
+      renderComments(selectedReviewId);
+    });
+
+    // Manage UI elements based on login state
+    function updateUIState() {
+      if (currentUser) {
+        btnLogin.classList.add('hidden');
+        btnLogout.classList.remove('hidden');
+        btnAddReview.disabled = false;
+        btnAddReview.title = '';
+      } else {
+        btnLogin.classList.remove('hidden');
+        btnLogout.classList.add('hidden');
+        btnAddReview.disabled = false;  // Allow open, but will prompt login if used
+        btnAddReview.title = 'Harus login untuk tambah review';
+      }
+      // Always show reviews section on state update, clear any open modal
+      modalLogin.classList.add('hidden');
+      showSection(sectionReviews);
+      renderReviews();
+      selectedReviewId = null;
+      commentsContainer.innerHTML = '<p class="text-gray-500 italic">Pilih review untuk melihat komentar dan check-in.</p>';
+      formAddComment.classList.add('hidden');
+    }
+
+    // Initial load
+    fetchReviews().then(data => {
+      reviews = data;
+      updateUIState();
+    });
+  </script>
+</body>
+</html>
+
